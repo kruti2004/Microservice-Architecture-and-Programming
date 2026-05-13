@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+grpcio
+grpcio-tools
+requests
+pydantic
+stomp.py
+pymongo
+pybreaker

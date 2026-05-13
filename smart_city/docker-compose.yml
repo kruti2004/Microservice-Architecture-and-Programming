@@ -1,0 +1,59 @@
+services:
+
+  mongodb:
+    image: mongo:latest
+    container_name: smart_city_mongodb
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - smart_city_network
+
+  activemq:
+    image: apache/activemq-classic:latest
+    container_name: smart_city_activemq
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+    networks:
+      - smart_city_network
+
+  grpc_service:
+    build:
+      context: .
+      dockerfile: Dockerfile.grpc
+    container_name: smart_city_grpc
+    ports:
+      - "50051:50051"
+    depends_on:
+      - mongodb
+      - activemq
+    environment:
+      - MONGO_HOST=mongodb
+    networks:
+      - smart_city_network
+
+  fastapi_service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fastapi
+    container_name: smart_city_fastapi
+    ports:
+      - "8000:8000"
+    depends_on:
+      - grpc_service
+      - mongodb
+      - activemq
+    environment:
+      - GRPC_HOST=grpc_service
+      - ACTIVEMQ_HOST=activemq
+    networks:
+      - smart_city_network
+
+volumes:
+  mongo_data:
+
+networks:
+  smart_city_network:
+    driver: bridge

@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+service SmartCityService {
+  rpc AddDevice (DeviceRequest) returns (DeviceReply) {}
+  rpc GetDevices (Empty) returns (DeviceList) {}
+  rpc UpdateDevice (DeviceRequest) returns (DeviceReply) {}
+  rpc DeleteDevice (DeleteRequest) returns (DeviceReply) {}
+}
+
+message DeviceRequest {
+  string device_id = 1;
+  string name = 2;
+  string location = 3;
+  string status = 4;
+}
+
+message DeleteRequest {
+  string device_id = 1;
+}
+
+message DeviceReply {
+  string message = 1;
+}
+
+message Empty {}
+
+message DeviceList {
+  repeated DeviceRequest devices = 1;
+}
